@@ -52,6 +52,64 @@ here", and each found something, although all tests were green before each of th
 are written down as a procedure for an agent in [review-workflow.md](review-workflow.md); the
 scripts used for it are in [`scripts/review/`](../scripts/review/README.md).
 
+## Briefs for the passes
+
+A pass is opened with a brief of four parts: one question, what to check, what counts as a
+finding and when to stop. The briefs are written down from the passes of this project; the
+agent reports in the shape given in [review-workflow.md](review-workflow.md).
+
+**Building**
+
+> Read the whole task before any code. The first result is a list of what is hard in the
+> protocol and, for each item, the rule you propose and what that rule risks. Ask only what
+> changes what gets built. Then, in this order: `AGENTS.md` with the invariants and the checks
+> for "done"; rules as pure functions, a test for every rule; failure scenarios with answers
+> worked out by hand before the application is run on them; then server, simulator, UI. Compute
+> nothing when an event is accepted: a result is derived from all stored events when it is read.
+> Report what is done, what is not, and what you could not verify.
+
+**Security**
+
+> Question: what works as intended and is still unsafe? Follow a request from the socket to the
+> database and back to the screen. For every input: who can send it, how large can it be, where
+> does it end up. For every read: what does it cost and who may ask for it. For every
+> protection: how would you get around it. A finding is a probe with an unsafe answer or a
+> measurement, not an impression. Each one ends in a fix, a test that fails without the fix and
+> a line in `docs/security`. What cannot be closed is written down as an open risk, with what it
+> would take.
+
+**A reviewer on a clean machine**
+
+> Question: does the repository keep every promise its README makes? Take a clean copy: no
+> `node_modules`, no build output, no images built earlier. Follow the README literally, command
+> by command, and compare each of its statements with the running application. Stop the stack,
+> start it again and check that the data is still there. Done when a person with thirty minutes
+> and nothing but Docker can run the application and its tests from the README alone.
+
+**Compliance with the task**
+
+> Question: does every sentence of the task have a place in the code and a test that holds it
+> there? Reread the task sentence by sentence and name, for each, the file and the test that
+> would fail without it. A sentence with no place is a finding. Test the tests: put deliberate
+> bugs into the rules; a bug no test catches is a rule no test pins. Do not make a change that
+> alters the answer of `GET /races/{race_id}/results` on your own: describe the case and the
+> options, and ask.
+
+**Code review**
+
+> Question: what would a reviewer object to although every test is green? Does the mandatory
+> path (accepting events, official results) depend on optional code? Do the types allow states
+> that cannot exist? Is anything computed per request that could be computed once? Is every
+> statement in the documents still true? Each objection is either fixed or answered in
+> `docs/decisions`.
+
+**Security again**
+
+> Repeat the security pass on the code as it is after the earlier passes. Start from what
+> changed: request handling, caching, module structure. A fix can become a weakness, so measure
+> what a read and a write cost before and after. Tell me when another pass is expected to find
+> less than its own changes would put at risk.
+
 ## Who decided what
 
 | The human | The agent |
