@@ -1,0 +1,463 @@
+/*
+ * A working sheet for a pigeon club: results tables first, everything else quiet.
+ * Colours come from the bird itself: blue-grey feathers, green and violet on the neck.
+ * Only system fonts, the app has to work with no internet access.
+ */
+:root {
+  --paper: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #1d2733;
+  --feather: #5b6b7d;
+  --line: #d5dbe2;
+  --line-strong: #9aa7b5;
+  --green: #1f7a6c;
+  --violet: #6b4fa0;
+  --amber: #a66300;
+  --red: #b3261e;
+
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-title: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-text);
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--green);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* ── top bar ── */
+.top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.top-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font: 600 1.15rem/1.2 var(--font-title);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* the mark is a leg ring seen from above */
+.brand-mark {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 0.28rem solid var(--green);
+  border-radius: 50%;
+}
+
+.nav {
+  display: flex;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.nav a {
+  color: var(--feather);
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--green);
+}
+
+.lang,
+.sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.lang button,
+.sort button {
+  font: inherit;
+  color: var(--feather);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+}
+
+.lang button[aria-pressed='true'],
+.sort button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+/* ── page ── */
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+h1 {
+  font: 600 2rem/1.15 var(--font-title);
+  margin: 1.25rem 0 0.5rem;
+}
+
+h2 {
+  font: 600 1.3rem/1.25 var(--font-title);
+  margin: 2rem 0 0.6rem;
+}
+
+h3 {
+  font: 600 1rem/1.3 var(--font-text);
+  margin: 1.25rem 0 0.4rem;
+}
+
+.lead,
+.hint,
+.prose {
+  max-width: 72ch;
+}
+
+.lead {
+  margin: 0 0 1rem;
+}
+
+.hint,
+.quiet,
+.footnote,
+.crumb {
+  color: var(--feather);
+}
+
+.hint {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.small {
+  font-size: 0.85em;
+}
+
+.ring-hint {
+  min-width: 24ch;
+  max-width: 52ch;
+  margin-top: 0.25rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--violet);
+}
+
+.crumb {
+  margin: 1rem 0 0;
+}
+
+.footnote {
+  margin-top: 2.5rem;
+  font-size: 0.85rem;
+}
+
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--feather);
+  font-size: 0.9rem;
+}
+
+.overview b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-alert,
+.overview a.text-alert b {
+  color: var(--red);
+}
+
+.state {
+  padding: 1.5rem 0;
+  color: var(--feather);
+}
+
+.state-error {
+  color: var(--red);
+}
+
+/* ── tables ── */
+.table-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th {
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--feather);
+  border-bottom: 2px solid var(--ink);
+  vertical-align: bottom;
+}
+
+th.num {
+  white-space: normal;
+}
+
+td {
+  border-bottom: 1px solid var(--line);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: 650;
+}
+
+.place {
+  font: 600 1.05rem/1 var(--font-title);
+}
+
+tr.clickable {
+  cursor: pointer;
+}
+
+tr.clickable:hover td {
+  background: #f8fafb;
+}
+
+.toggle {
+  width: 2.5rem;
+  text-align: right;
+}
+
+.toggle button {
+  width: 1.6rem;
+  height: 1.6rem;
+  font: 600 1rem/1 var(--font-text);
+  color: var(--feather);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+tr.explanation td {
+  background: var(--paper);
+  padding: 0.6rem 0.75rem 0.8rem 3.5rem;
+}
+
+tr.explanation p {
+  margin: 0.15rem 0;
+  max-width: 78ch;
+}
+
+/* ── ring band: the one decorated thing on the page ── */
+.ring {
+  display: inline-block;
+  padding: 0.05rem 0.6rem 0.05rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  box-shadow: inset 0.5em 0 0 var(--line-strong);
+  background: var(--surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── chips ── */
+.chip {
+  display: inline-block;
+  margin: 0.1rem 0.3rem 0.1rem 0;
+  padding: 0 0.55rem;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+td > a + .chip,
+h2 > .chip,
+.lead > .chip {
+  margin-left: 0.5rem;
+}
+
+h2 > .chip {
+  font: 500 0.82rem/1.55 var(--font-text);
+  vertical-align: middle;
+}
+
+.chip-ok {
+  color: var(--green);
+  background: #e3f1ee;
+}
+
+.chip-info {
+  color: var(--violet);
+  background: #ece7f5;
+}
+
+.chip-warning {
+  color: var(--amber);
+  background: #f8edd9;
+}
+
+.chip-alert {
+  color: var(--red);
+  background: #f9e3e1;
+}
+
+.chip-muted {
+  color: var(--feather);
+  background: #e6eaee;
+}
+
+/* ── timers ── */
+.panel {
+  margin: 1.25rem 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--green);
+  border-radius: 6px;
+}
+
+.panel-warning {
+  border-left-color: var(--amber);
+}
+
+.panel-alert {
+  border-left-color: var(--red);
+}
+
+.panel h2 {
+  margin-top: 1rem;
+}
+
+.panel .table-scroll {
+  border-radius: 4px;
+}
+
+.anomalies,
+.result-refs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anomalies li {
+  max-width: 78ch;
+  margin: 0.4rem 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--amber);
+}
+
+.anomalies li.anomaly-alert {
+  border-left-color: var(--red);
+}
+
+.result-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+}
+
+/* ── season ── */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem 2rem;
+  margin: 1rem 0 0.5rem;
+  padding: 1rem 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.answers dt {
+  font: 600 1.05rem/1.3 var(--font-title);
+}
+
+.answers dd {
+  margin: 0.15rem 0 0;
+}
+
+.heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.sort {
+  font-size: 0.9rem;
+  color: var(--feather);
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  th,
+  td {
+    padding: 0.45rem 0.55rem;
+  }
+
+  tr.explanation td {
+    padding-left: 0.75rem;
+  }
+}
