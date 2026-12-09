@@ -177,6 +177,21 @@ Not verified by the agent: the official images themselves (Debian's Node 24 imag
 on Alpine) and anything on arm64. That is what `./scripts/smoke.sh` on the developer's machine
 is for.
 
+### The run on the developer's machine
+
+On 9 December 2026, before the history was recorded in git, `./scripts/smoke.sh` was run on a
+MacBook Pro with Apple silicon (arm64) and the official images from Docker Hub. All five steps
+passed: image build and start-up, the failure scenarios with their known answers, `down` and
+`up` with the data kept, and a simulated season. The last lines of the output:
+
+```text
+19:16:35 season finished: 493 events delivered, 0 retries, 0 race(s) differ from ground truth
+── smoke test passed
+```
+
+The simulator logs time in UTC. This covers what the agent could not check: the official
+images and arm64. With the official images on amd64 the project has not been run.
+
 ## What made the agent's output checkable
 
 - **Nothing is trusted because the agent says so.** Every claim about behaviour has a test,
