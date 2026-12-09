@@ -131,6 +131,12 @@ kept while the work went on. The finished project was recorded in git at the end
 commits by part: working agreement, rules, server, simulator, UI, Docker, review scripts,
 documents. The commits show the structure of the project, not the sequence of changes; how the
 work went is described above, under "Six passes".
+
+The first commit holds `AGENTS.md` as it is at the end of the work, not as it was at the start.
+Its first version, with seven invariants and the list of checks, was written before the code;
+it grew after every pass and was put into its present order at the end. The words "written
+before the code" in that commit's message are about the first version. Commits after these
+are single corrections made once the project had been recorded, each with its real time.
 <!-- history:end -->
 
 ## How long it took
