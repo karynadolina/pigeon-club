@@ -1,0 +1,4 @@
+# The same line endings on every machine: shell scripts and container entry points break with CRLF,
+# and the formatting check would fail on a Windows checkout.
+* text=auto eol=lf
+*.png binary
