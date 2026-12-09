@@ -1,0 +1,48 @@
+{
+  "name": "two races, one timer",
+  "description": "The timer's seq and clock history run through the whole season. A power loss between two races leaves a stretch of clock nobody checked; a bird whose first possible arrival lies in that stretch gets no official result even though a later, timed entry exists.",
+  "steps": [
+    {
+      "note": "Race A on 15 June (120 km), race B on 22 June (60 km, release 05:30). Timer events: seq 1-2 race A on a good clock; seq 3 power loss, never checked; seq 4 bird X enters; seq 5 second power loss; seq 6 clock check: 00:30 on the clock is 07:00, so the second power-on was at 06:30; seq 7 X again at 07:15; seq 8 Y at 07:20.",
+      "events": [
+        {
+          "type": "race", "race_id": "s3-race-B", "release_at": "2026-06-22T05:30:00Z",
+          "entries": [
+            { "ring": "UA-26-0301", "loft_id": "s3-L1" },
+            { "ring": "UA-26-0302", "loft_id": "s3-L1" }
+          ],
+          "distances_m": { "s3-L1": 60000 }
+        },
+        { "type": "arrival", "timer_id": "s3-T1", "seq": 8, "race_id": "s3-race-B", "ring": "UA-26-0302", "clock": "2000-01-01T00:50:00Z" },
+        { "type": "arrival", "timer_id": "s3-T1", "seq": 7, "race_id": "s3-race-B", "ring": "UA-26-0301", "clock": "2000-01-01T00:45:00Z" },
+        { "type": "clock_check", "timer_id": "s3-T1", "seq": 6, "clock": "2000-01-01T00:30:00Z", "true_time": "2026-06-22T07:00:00Z" },
+        { "type": "power_on", "timer_id": "s3-T1", "seq": 5, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "arrival", "timer_id": "s3-T1", "seq": 4, "race_id": "s3-race-B", "ring": "UA-26-0301", "clock": "2000-01-01T00:10:00Z" },
+        { "type": "power_on", "timer_id": "s3-T1", "seq": 3, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "arrival", "timer_id": "s3-T1", "seq": 2, "race_id": "s3-race-A", "ring": "UA-26-0302", "clock": "2026-06-15T08:24:00Z" },
+        { "type": "arrival", "timer_id": "s3-T1", "seq": 1, "race_id": "s3-race-A", "ring": "UA-26-0301", "clock": "2026-06-15T08:00:00Z" },
+        {
+          "type": "race", "race_id": "s3-race-A", "release_at": "2026-06-15T06:00:00Z",
+          "entries": [
+            { "ring": "UA-26-0301", "loft_id": "s3-L1" },
+            { "ring": "UA-26-0302", "loft_id": "s3-L1" }
+          ],
+          "distances_m": { "s3-L1": 120000 }
+        }
+      ],
+      "expected": {
+        "s3-race-A": [
+          { "ring": "UA-26-0301", "speed_m_per_min": 1000 },
+          { "ring": "UA-26-0302", "speed_m_per_min": 833.33 }
+        ],
+        "s3-race-B": [
+          { "ring": "UA-26-0302", "speed_m_per_min": 545.45 }
+        ]
+      }
+    }
+  ],
+  "why": {
+    "UA-26-0301 in race B": "seq 4 happened somewhere between 15 June 08:34 and 22 June 06:30. It may be the first entry after the 05:30 release, and its time cannot be proven, so the 07:15 entry is not allowed to stand in for it.",
+    "UA-26-0302 in race B": "07:20 → 60 km / 110 min"
+  }
+}

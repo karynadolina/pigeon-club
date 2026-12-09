@@ -1,0 +1,68 @@
+{
+  "name": "one race, many failures",
+  "description": "Three lofts, one race. Events arrive out of order and some of them twice. Covers: entries before the release, repeated entries, birds that were not entered, a power loss with a clock check, a second power loss without a check, a reported and an unreported ring replacement, an entry at the exact moment of the release.",
+  "steps": [
+    {
+      "note": "Everything in a deliberately bad order. Release 06:00. L1 = 100 km, L2 = 150 km, L3 = 80 km.",
+      "events": [
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 4, "race_id": "s1-race", "ring": "UA-26-0002", "clock": "2026-06-01T07:21:00Z" },
+        { "type": "clock_check", "timer_id": "s1-T2", "seq": 4, "clock": "2000-01-01T02:00:00Z", "true_time": "2026-06-01T10:00:00Z" },
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 1, "race_id": "s1-race", "ring": "UA-26-0001", "clock": "2026-05-31T18:00:00Z" },
+        { "type": "arrival", "timer_id": "s1-T3", "seq": 2, "race_id": "s1-race", "ring": "UA-26-0105", "clock": "2026-06-01T07:05:00Z" },
+        { "type": "arrival", "timer_id": "s1-T2", "seq": 3, "race_id": "s1-race", "ring": "UA-26-0004", "clock": "2000-01-01T00:12:30Z" },
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 5, "race_id": "s1-race", "ring": "UA-26-0001", "clock": "2026-06-01T07:45:00Z" },
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 4, "race_id": "s1-race", "ring": "UA-26-0002", "clock": "2026-06-01T07:21:00Z" },
+        {
+          "type": "race", "race_id": "s1-race", "release_at": "2026-06-01T06:00:00Z",
+          "entries": [
+            { "ring": "UA-26-0001", "loft_id": "s1-L1" },
+            { "ring": "UA-26-0002", "loft_id": "s1-L1" },
+            { "ring": "UA-26-0003", "loft_id": "s1-L2" },
+            { "ring": "UA-26-0004", "loft_id": "s1-L2" },
+            { "ring": "UA-26-0005", "loft_id": "s1-L3" },
+            { "ring": "UA-26-0006", "loft_id": "s1-L3" },
+            { "ring": "UA-26-0007", "loft_id": "s1-L1" },
+            { "ring": "UA-26-0008", "loft_id": "s1-L3" },
+            { "ring": "UA-26-0009", "loft_id": "s1-L2" }
+          ],
+          "distances_m": { "s1-L1": 100000, "s1-L2": 150000, "s1-L3": 80000 }
+        },
+        { "type": "arrival", "timer_id": "s1-T3", "seq": 3, "race_id": "s1-race", "ring": "UA-26-0006", "clock": "2026-06-01T07:12:00Z" },
+        { "type": "power_on", "timer_id": "s1-T2", "seq": 5, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 3, "race_id": "s1-race", "ring": "UA-26-0001", "clock": "2026-06-01T07:20:00Z" },
+        { "type": "arrival", "timer_id": "s1-T3", "seq": 4, "race_id": "s1-race", "ring": "UA-26-0108", "clock": "2026-06-01T07:15:00Z" },
+        { "type": "ring_replaced", "old_ring": "UA-26-0005", "new_ring": "UA-26-0105" },
+        { "type": "arrival", "timer_id": "s1-T2", "seq": 6, "race_id": "s1-race", "ring": "UA-26-0009", "clock": "2000-01-01T00:05:00Z" },
+        { "type": "arrival", "timer_id": "s1-T2", "seq": 1, "race_id": "s1-race", "ring": "UA-26-0003", "clock": "2026-06-01T07:40:00Z" },
+        { "type": "power_on", "timer_id": "s1-T2", "seq": 2, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "arrival", "timer_id": "s1-T1", "seq": 2, "race_id": "s1-race", "ring": "UA-26-0099", "clock": "2026-06-01T06:30:00Z" },
+        { "type": "arrival", "timer_id": "s1-T3", "seq": 1, "race_id": "s1-race", "ring": "UA-26-0006", "clock": "2026-06-01T06:00:00Z" },
+        { "type": "clock_check", "timer_id": "s1-T1", "seq": 6, "clock": "2026-06-01T12:00:00Z", "true_time": "2026-06-01T12:00:00Z" },
+        { "type": "power_on", "timer_id": "s1-T2", "seq": 2, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "ring_replaced", "old_ring": "UA-26-0005", "new_ring": "UA-26-0105" }
+      ],
+      "expected": {
+        "s1-race": [
+          { "ring": "UA-26-0003", "speed_m_per_min": 1500 },
+          { "ring": "UA-26-0001", "speed_m_per_min": 1250 },
+          { "ring": "UA-26-0002", "speed_m_per_min": 1234.57 },
+          { "ring": "UA-26-0005", "speed_m_per_min": 1230.77 },
+          { "ring": "UA-26-0004", "speed_m_per_min": 1132.08 },
+          { "ring": "UA-26-0006", "speed_m_per_min": 1111.11 }
+        ]
+      }
+    }
+  ],
+  "why": {
+    "UA-26-0001": "entry the evening before is ignored; first entry after the release at 07:20 → 100 km / 80 min; the 07:45 entry is a repeat",
+    "UA-26-0002": "07:21 → 100 km / 81 min = 1234.5679…",
+    "UA-26-0003": "07:40 on a clock that had not lost power yet → 150 km / 100 min",
+    "UA-26-0004": "clock was reset; the check says 02:00 on the clock was 10:00, so 00:12:30 was 08:12:30 → 150 km / 132.5 min",
+    "UA-26-0005": "arrived as UA-26-0105, replacement reported → 80 km / 65 min, shown under the entered ring",
+    "UA-26-0006": "entry at 06:00:00 is not after the release; 07:12 counts → 80 km / 72 min",
+    "UA-26-0007": "never arrived",
+    "UA-26-0008": "arrived as UA-26-0108 but the owner never reported the replacement: cannot be linked",
+    "UA-26-0009": "recorded after the second power loss, that stretch of clock was never checked: time unknown",
+    "UA-26-0099": "not entered in the race"
+  }
+}

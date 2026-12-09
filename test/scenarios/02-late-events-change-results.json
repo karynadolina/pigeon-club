@@ -1,0 +1,72 @@
+{
+  "name": "late events change results",
+  "description": "Results are derived on read, so a clock check or a ring replacement that arrives hours later corrects them. Re-sending everything changes nothing.",
+  "steps": [
+    {
+      "note": "The timer lost power before the race and nobody has checked its clock yet. Bird B arrives with a ring the club does not know.",
+      "events": [
+        {
+          "type": "race", "race_id": "s2-race", "release_at": "2026-06-08T06:00:00Z",
+          "entries": [
+            { "ring": "UA-26-0201", "loft_id": "s2-L1" },
+            { "ring": "UA-26-0202", "loft_id": "s2-L1" }
+          ],
+          "distances_m": { "s2-L1": 100000 }
+        },
+        { "type": "arrival", "timer_id": "s2-T1", "seq": 2, "race_id": "s2-race", "ring": "UA-26-0201", "clock": "2000-01-01T00:30:00Z" },
+        { "type": "arrival", "timer_id": "s2-T1", "seq": 3, "race_id": "s2-race", "ring": "UA-26-0292", "clock": "2000-01-01T00:40:00Z" },
+        { "type": "power_on", "timer_id": "s2-T1", "seq": 1, "clock": "2000-01-01T00:00:00Z" }
+      ],
+      "expected": {
+        "s2-race": []
+      }
+    },
+    {
+      "note": "The judge checks the clock: 02:00 on the clock is 09:20 real time, so the reset happened at 07:20.",
+      "events": [
+        { "type": "clock_check", "timer_id": "s2-T1", "seq": 4, "clock": "2000-01-01T02:00:00Z", "true_time": "2026-06-08T09:20:00Z" }
+      ],
+      "expected": {
+        "s2-race": [
+          { "ring": "UA-26-0201", "speed_m_per_min": 909.09 }
+        ]
+      }
+    },
+    {
+      "note": "The owner reports the ring replacement late.",
+      "events": [
+        { "type": "ring_replaced", "old_ring": "UA-26-0202", "new_ring": "UA-26-0292" }
+      ],
+      "expected": {
+        "s2-race": [
+          { "ring": "UA-26-0201", "speed_m_per_min": 909.09 },
+          { "ring": "UA-26-0202", "speed_m_per_min": 833.33 }
+        ]
+      }
+    },
+    {
+      "note": "Every sender retries everything. Nothing may change.",
+      "events": [
+        { "type": "ring_replaced", "old_ring": "UA-26-0202", "new_ring": "UA-26-0292" },
+        { "type": "clock_check", "timer_id": "s2-T1", "seq": 4, "clock": "2000-01-01T02:00:00Z", "true_time": "2026-06-08T09:20:00Z" },
+        { "type": "arrival", "timer_id": "s2-T1", "seq": 3, "race_id": "s2-race", "ring": "UA-26-0292", "clock": "2000-01-01T00:40:00Z" },
+        { "type": "power_on", "timer_id": "s2-T1", "seq": 1, "clock": "2000-01-01T00:00:00Z" },
+        { "type": "arrival", "timer_id": "s2-T1", "seq": 2, "race_id": "s2-race", "ring": "UA-26-0201", "clock": "2000-01-01T00:30:00Z" },
+        {
+          "type": "race", "race_id": "s2-race", "release_at": "2026-06-08T06:00:00Z",
+          "entries": [
+            { "ring": "UA-26-0201", "loft_id": "s2-L1" },
+            { "ring": "UA-26-0202", "loft_id": "s2-L1" }
+          ],
+          "distances_m": { "s2-L1": 100000 }
+        }
+      ],
+      "expected": {
+        "s2-race": [
+          { "ring": "UA-26-0201", "speed_m_per_min": 909.09 },
+          { "ring": "UA-26-0202", "speed_m_per_min": 833.33 }
+        ]
+      }
+    }
+  ]
+}
